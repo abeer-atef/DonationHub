@@ -34,4 +34,14 @@ public class RefreshToken
         RevokedAt = nowUtc;
         ReplacedByTokenId = replacedByTokenId;
     }
+
+    public bool IsActive(DateTime nowUtc)
+    => RevokedAt is null && ExpiresAt > nowUtc;
+
+
+    public void ReplaceWith(Guid newTokenId, DateTime nowUtc)
+    {
+        Revoke(nowUtc);
+        ReplacedByTokenId = newTokenId;
+    }
 }

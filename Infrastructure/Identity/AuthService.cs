@@ -7,12 +7,14 @@ using Domain.Exceptions;
 using Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Identity;
 
 public class AuthService : IAuthService
 {
     private readonly UserManager<ApplicationUser> _users;
+    private readonly AppDbContext _db;
     private readonly IGenericRepository<RefreshToken> _refreshTokens;
     private readonly IUnitOfWork _uow;
     private readonly ITokenService _tokens;
@@ -21,6 +23,7 @@ public class AuthService : IAuthService
 
     public AuthService(
         UserManager<ApplicationUser> users,
+        AppDbContext db,
         IGenericRepository<RefreshToken> refreshTokens,
         IUnitOfWork uow,
         ITokenService tokens,
@@ -28,6 +31,7 @@ public class AuthService : IAuthService
         TimeProvider time)
     {
         _users = users;
+        _db = db;
         _refreshTokens = refreshTokens;
         _uow = uow;
         _tokens = tokens;
@@ -132,15 +136,71 @@ public class AuthService : IAuthService
         return response;
     }
 
-    public Task<AuthResponse> RefreshAsync(string refreshToken)
-    => throw new NotImplementedException();
+    public async Task<AuthResponse> RefreshAsync(
+    string refreshToken)
+    {
+        var now = Now();
+        var hash = _tokens.Hash(refreshToken);
 
-    public Task LogoutAsync(Guid userId, string refreshToken)
-        => throw new NotImplementedException();
+        var old = await _db.RefreshTokens
+            .FirstOrDefaultAsync(t => t.TokenHash == hash);
 
-    public Task<UserProfileDto> GetProfileAsync(Guid userId)
-        => throw new NotImplementedException();
+        if (old is null || !old.IsActive(now))
+            throw new DomainException("Auth.RefreshTokenInvalid", "Refresh token is invalid.");
 
-    public Task<UserProfileDto> CreateStaffAsync(CreateStaffRequest request)
-        => throw new NotImplementedException();
+        var user = await _users.FindByIdAsync(old.UserId.ToString());
+        if (user is null)
+            throw new DomainException("Auth.RefreshTokenInvalid", "Refresh token is invalid.");
+
+        if (!user.IsActive)
+            throw new DomainException("Auth.AccountDeactivated", "Account is deactivated.");
+
+        var (response, newToken) = await IssueTokensAsync(user, now);
+
+        old.ReplaceWith(newToken.Id, now);
+
+        await _uow.SaveChangesAsync();
+        return response;
+    }
+
+    public async Task LogoutAsync(
+    Guid userId, string refreshToken)
+    {
+        var now = Now();
+        var hash = _tokens.Hash(refreshToken);
+
+        var token = await _db.RefreshTokens
+            .FirstOrDefaultAsync(t => t.TokenHash == hash && t.UserId == userId);
+
+        if (token is null || !token.IsActive(now))
+            return;
+
+        token.Revoke(now);
+        await _uow.SaveChangesAsync();
+    }
+
+    public async Task<UserProfileDto> GetProfileAsync(
+    Guid userId)
+    {
+        var user = await _users.FindByIdAsync(userId.ToString())
+            ?? throw new DomainException("Auth.InvalidCredentials", "User not found.");
+
+        return await ToProfileAsync(user);
+    }
+
+    public async Task<UserProfileDto> CreateStaffAsync(
+    CreateStaffRequest request)
+    {
+        if (request.Role is not (Roles.Admin or Roles.CampaignManager))
+            throw new DomainException("Admin.InvalidRole", "Role must be Admin or CampaignManager.");
+
+        var user = await CreateUserAsync(
+            request.Email,
+            request.FullName,
+            request.TemporaryPassword,
+            "en",
+            request.Role);
+
+        return await ToProfileAsync(user);
+    }
 }

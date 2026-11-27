@@ -108,8 +108,8 @@ public class AuthService : IAuthService
         var refreshEntity = RefreshToken.Create(
             user.Id,
             _tokens.Hash(rawRefresh),
-            now,
-            now.AddDays(_jwt.RefreshTokenExpiryDays)
+            now.AddDays(_jwt.RefreshTokenExpiryDays),
+            now
             );
 
         await _refreshTokens.AddAsync(refreshEntity);

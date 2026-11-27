@@ -25,13 +25,13 @@ public class Category
         UpdatedAt = DateTime.UtcNow
     };
 
-    public void Update(string nameAr, string nameEn, string descriptionAr, string descriptionEn)
+    public void Update(string nameAr, string nameEn, string descriptionAr, string descriptionEn, DateTime updatedAt)
     {
         NameAr = nameAr;
         NameEn = nameEn;
         DescriptionAr = descriptionAr;
         DescriptionEn = descriptionEn;
-        UpdatedAt = DateTime.UtcNow;
+        UpdatedAt = updatedAt;
     }
 
     public void _EnsureCanBeDeleted(bool hasCampaigns)

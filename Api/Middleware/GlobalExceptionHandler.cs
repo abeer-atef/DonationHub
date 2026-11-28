@@ -19,6 +19,7 @@ public class GlobalExceptionHandler : IExceptionHandler
             "Auth.AccountDeactivated" => StatusCodes.Status403Forbidden,
             "Category.HasCampaigns" => StatusCodes.Status409Conflict,
             "Category.NotFound" => StatusCodes.Status404NotFound,
+            "Category.DuplicateName" => StatusCodes.Status409Conflict,
             _ => StatusCodes.Status400BadRequest
         };
 

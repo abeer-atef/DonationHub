@@ -20,6 +20,7 @@ public class GlobalExceptionHandler : IExceptionHandler
             "Category.HasCampaigns" => StatusCodes.Status409Conflict,
             "Category.NotFound" => StatusCodes.Status404NotFound,
             "Category.DuplicateName" => StatusCodes.Status409Conflict,
+            "Campaign.InvalidState" => StatusCodes.Status400BadRequest,
             _ => StatusCodes.Status400BadRequest
         };
 

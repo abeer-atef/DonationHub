@@ -64,11 +64,13 @@ public class CategoryService : ICategoryService
     {
         var category = await _repo.GetByIdAsync(id) ?? throw NotFound();
 
-        var hasCampaigns = await _db.Campaigns.AnyAsync(c => c.CategoryId == id);
+        var hasCampaigns = await _db.Campaigns.IgnoreQueryFilters().AnyAsync(c => c.CategoryId == id);
         if (hasCampaigns)
             throw new DomainException("Category.HasCampaigns",
                 "Category has campaigns and cannot be deleted.");
 
+    Category._EnsureCanBeDeleted(hasCampaigns);
+    
         _repo.Delete(category);
         await _uow.SaveChangesAsync();
     }

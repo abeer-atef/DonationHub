@@ -26,6 +26,9 @@ namespace Infrastructure.Data.Configurations
 
             builder.Property(x => x.RowVersion).IsRowVersion();
 
+            builder.Ignore(c => c.Goal);
+            builder.Ignore(c => c.Raised);
+
             builder.HasOne<Category>()
                 .WithMany()
                 .HasForeignKey(c => c.CategoryId)

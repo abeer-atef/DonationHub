@@ -1,5 +1,7 @@
+using Domain.Common;
 using Domain.Enums;
 using Domain.Exceptions;
+using Domain.ValueObjects;
 
 namespace Domain.Entities;
 
@@ -20,23 +22,24 @@ public class Donation
 
     private Donation() { }
 
-    public static Donation Create(Campaign campaign, Guid donorUserId, decimal amount)
-    {
-        if (amount < MinDonationAmount || amount > MaxDonationAmount)
-        {
-            throw new DomainException("Donation.InvalidAmount", $"Donation amount must be between {MinDonationAmount} and {MaxDonationAmount}.");
-        }
+    public static Donation Create(Guid campaignId, Guid donorUserId,
+    decimal amount, decimal minAmount, decimal maxAmount, DateTime nowUtc)
+{
+    var money = Money.Create(amount, DomainDefaults.Currency);
 
-        return new Donation
-        {
-            Id = Guid.NewGuid(),
-            CampaignId = campaign.Id,
-            DonorUserId = donorUserId,
-            Amount = amount,
-            Status = DonationStatus.Pending,
-            CreatedAt = DateTime.UtcNow
-        };
-    }
+    if (money.Amount < minAmount || money.Amount > maxAmount)
+        throw new DomainException("Donation.AmountOutOfRange", "Amount is outside the allowed range.");
+
+    return new Donation
+    {
+        Id = Guid.NewGuid(),
+        CampaignId = campaignId,
+        DonorUserId = donorUserId,
+        Amount = money.Amount,          
+        Status = DonationStatus.Pending,
+        CreatedAt = nowUtc
+    };
+}
 
     public void MarkSucceeded(string receiptNumber, string receiptFileName, DateTime nowUtc)
     {

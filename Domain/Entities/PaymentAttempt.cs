@@ -1,5 +1,7 @@
+using Domain.Common;
 using Domain.Enums;
 using Domain.Exceptions;
+using Domain.ValueObjects;
 
 namespace Domain.Entities;
 
@@ -12,7 +14,7 @@ public class PaymentAttempt
     public string StripeCheckoutSessionId { get; private set; } = default!;
     public string? StripePaymentIntentId { get; private set; }
 
-    public decimal Amount { get; private set; }
+    public decimal Amount { get; private set; }= default!;
     public PaymentAttemptStatus Status { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
@@ -20,23 +22,28 @@ public class PaymentAttempt
 
     private PaymentAttempt() { }
 
-    public static PaymentAttempt Create(Guid donationId, string stripeCheckoutSessionId, decimal amount)
+  public static PaymentAttempt Create(
+    Guid donationId,
+    string stripeCheckoutSessionId,
+    decimal amount,
+    DateTime nowUtc)
+{
+    var money = Money.Create(amount, DomainDefaults.Currency);
+
+    if (money.IsZero)
+        throw new DomainException("Validation.Failed", "Payment attempt amount must be greater than zero.");
+
+    return new PaymentAttempt
     {
-        if (amount <= 0)
-            throw new DomainException("PaymentAttempt.InvalidAmount", "Payment attempt amount must be positive.");
-
-        return new PaymentAttempt
-        {
-            Id = Guid.NewGuid(),
-            DonationId = donationId,
-            StripeCheckoutSessionId = stripeCheckoutSessionId,
-            Amount = amount,
-            Status = PaymentAttemptStatus.Created,
-            CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow
-        };
-    }
-
+        Id = Guid.NewGuid(),
+        DonationId = donationId,
+        StripeCheckoutSessionId = stripeCheckoutSessionId,
+        Amount = money.Amount,
+        Status = PaymentAttemptStatus.Created,
+        CreatedAt = nowUtc,
+        UpdatedAt = nowUtc
+    };
+}
     public void MarkSucceeded(string stripePaymentIntentId, DateTime nowUtc)
     {
         _EnsureNotFinalState();

@@ -4,13 +4,13 @@ public class ProcessedStripeEvent
 {
 
 
-    public Guid EventId { get; private set; }
+    public string EventId { get; private set; }
     public string Type { get; private set; } = default!;
     public DateTime ProcessedAt { get; private set; }
 
     private ProcessedStripeEvent() { }
 
-    public static ProcessedStripeEvent Create(Guid eventId, string type, DateTime nowUtc)
+    public static ProcessedStripeEvent Create(string eventId, string type, DateTime nowUtc)
     {
         return new ProcessedStripeEvent
         {

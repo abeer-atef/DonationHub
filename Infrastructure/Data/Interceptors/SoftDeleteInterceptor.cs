@@ -6,6 +6,10 @@ namespace Infrastructure.Data.Interceptors
 {
     public class SoftDeleteInterceptor : SaveChangesInterceptor
     {
+        private readonly TimeProvider _timeProvider;
+        
+        public SoftDeleteInterceptor(TimeProvider timeProvider) => _timeProvider = timeProvider;
+
         public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
         {
             ApplySoftDelete(eventData.Context);
@@ -18,9 +22,11 @@ namespace Infrastructure.Data.Interceptors
             ApplySoftDelete(eventData.Context);
             return base.SavingChangesAsync(eventData, result, cancellationToken);
         }
-        private static void ApplySoftDelete(DbContext? context)
+        private void ApplySoftDelete(DbContext? context)
         {
             if (context == null) return;
+
+            var nowUtc = _timeProvider.GetUtcNow().UtcDateTime;
 
             foreach (var entry in context.ChangeTracker.Entries<ISoftDeletable>()
             .Where(e => e.State == EntityState.Deleted))
@@ -28,7 +34,7 @@ namespace Infrastructure.Data.Interceptors
 
                 entry.State = EntityState.Modified;
                 entry.Entity.IsDeleted = true;
-                entry.Entity.DeletedAtUtc = DateTime.UtcNow;
+                entry.Entity.DeletedAtUtc = nowUtc;
             }
         }
     }

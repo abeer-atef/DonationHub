@@ -1,3 +1,5 @@
+using Domain.Common;
+using Domain.Common.Errors;
 using Domain.Exceptions;
 
 namespace Domain.Entities;
@@ -14,15 +16,15 @@ public class Category
 
     private Category() { }
 
-    public static Category Create(string nameAr, string nameEn, string? descriptionAr, string? descriptionEn) => new()
+    public static Category Create(string nameAr, string nameEn, DateTime nowUtc, string? descriptionAr, string? descriptionEn) => new()
     {
         Id = Guid.NewGuid(),
         NameAr = nameAr,
         NameEn = nameEn,
         DescriptionAr = descriptionAr,
         DescriptionEn = descriptionEn,
-        CreatedAt = DateTime.UtcNow,
-        UpdatedAt = DateTime.UtcNow
+        CreatedAt = nowUtc,
+        UpdatedAt = nowUtc
     };
 
     public void Update(string nameAr, string nameEn, string? descriptionAr, string? descriptionEn, DateTime updatedAt)
@@ -34,11 +36,10 @@ public class Category
         UpdatedAt = updatedAt;
     }
 
-    public static void _EnsureCanBeDeleted(bool hasCampaigns)
+    public Result CanBeDeleted(bool hasCampaigns)
     {
-        if (hasCampaigns)
-        {
-            throw new DomainException("Category.HasCampaigns", "Cannot delete category with associated campaigns.");
-        }
+        return hasCampaigns
+            ? Result.Failure(CategoryErrors.HasCampaigns)
+            : Result.Success();
     }
 }

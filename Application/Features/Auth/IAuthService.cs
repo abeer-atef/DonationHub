@@ -2,10 +2,10 @@ namespace Application.Features.Auth;
 
 public interface IAuthService
 {
-    Task<UserProfileDto> RegisterAsync(RegisterRequest request);
-    Task<AuthResponse> LoginAsync(LoginRequest request);
-    Task<AuthResponse> RefreshAsync(string refreshToken);
-    Task LogoutAsync(Guid userId, string refreshToken);
-    Task<UserProfileDto> GetProfileAsync(Guid userId);
-    Task<UserProfileDto> CreateStaffAsync(CreateStaffRequest request);
+    Task<UserProfileDto> RegisterAsync(RegisterRequest request, CancellationToken ct);
+    Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct);
+    Task<AuthResponse> RefreshAsync(string refreshToken, CancellationToken ct);
+    Task LogoutAsync(Guid userId, string refreshToken, CancellationToken ct);
+    Task<UserProfileDto> GetProfileAsync(Guid userId, CancellationToken ct);
+    Task<UserProfileDto> CreateStaffAsync(CreateStaffRequest request, CancellationToken ct);
 }

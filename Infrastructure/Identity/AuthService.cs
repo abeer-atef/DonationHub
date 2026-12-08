@@ -42,7 +42,7 @@ public class AuthService : IAuthService
     private DateTime Now() => _time.GetUtcNow().UtcDateTime;
 
     private async Task<ApplicationUser> CreateUserAsync(
-    string email, string fullName, string password, string language, string role)
+    string email, string fullName, string password, string language, string role, CancellationToken ct)
     {
         var user = new ApplicationUser
         {
@@ -70,19 +70,20 @@ public class AuthService : IAuthService
     }
 
     public async Task<UserProfileDto> RegisterAsync(
-        RegisterRequest request)
+        RegisterRequest request, CancellationToken ct)
     {
         var user = await CreateUserAsync(
             request.Email,
             request.FullName,
             request.Password,
             request.PreferredLanguage,
-            Roles.Donor);
+            Roles.Donor,
+            ct);
 
-        return await ToProfileAsync(user);
+        return await ToProfileAsync(user, ct);
     }
 
-    private async Task<UserProfileDto> ToProfileAsync(ApplicationUser user)
+    private async Task<UserProfileDto> ToProfileAsync(ApplicationUser user, CancellationToken ct)
     {
         var roles = await _users.GetRolesAsync(user);
 
@@ -96,7 +97,7 @@ public class AuthService : IAuthService
     }
 
     private async Task<(AuthResponse Response, RefreshToken Token)> IssueTokensAsync(
-    ApplicationUser user, DateTime now)
+    ApplicationUser user, DateTime now, CancellationToken ct)
     {
         var roles = await _users.GetRolesAsync(user);
 
@@ -118,7 +119,7 @@ public class AuthService : IAuthService
 
 
     public async Task<AuthResponse> LoginAsync(
-    LoginRequest request)
+    LoginRequest request, CancellationToken ct)
     {
         var user = await _users.FindByEmailAsync(request.Email);
 
@@ -128,14 +129,14 @@ public class AuthService : IAuthService
         if (!user.IsActive)
             throw new DomainException("Auth.AccountDeactivated", "Account is deactivated.");
 
-        var (response, _) = await IssueTokensAsync(user, Now());
+        var (response, _) = await IssueTokensAsync(user, Now(), ct);
         await _uow.SaveChangesAsync();
 
         return response;
     }
 
     public async Task<AuthResponse> RefreshAsync(
-    string refreshToken)
+    string refreshToken, CancellationToken ct)
     {
         var now = Now();
         var hash = _tokens.Hash(refreshToken);
@@ -153,7 +154,7 @@ public class AuthService : IAuthService
         if (!user.IsActive)
             throw new DomainException("Auth.AccountDeactivated", "Account is deactivated.");
 
-        var (response, newToken) = await IssueTokensAsync(user, now);
+        var (response, newToken) = await IssueTokensAsync(user, now, ct);
 
         old.ReplaceWith(newToken.Id, now);
 
@@ -162,7 +163,7 @@ public class AuthService : IAuthService
     }
 
     public async Task LogoutAsync(
-    Guid userId, string refreshToken)
+    Guid userId, string refreshToken, CancellationToken ct)
     {
         var now = Now();
         var hash = _tokens.Hash(refreshToken);
@@ -178,16 +179,16 @@ public class AuthService : IAuthService
     }
 
     public async Task<UserProfileDto> GetProfileAsync(
-    Guid userId)
+    Guid userId, CancellationToken ct)
     {
         var user = await _users.FindByIdAsync(userId.ToString())
             ?? throw new DomainException("Auth.InvalidCredentials", "User not found.");
 
-        return await ToProfileAsync(user);
+        return await ToProfileAsync(user, ct);
     }
 
     public async Task<UserProfileDto> CreateStaffAsync(
-    CreateStaffRequest request)
+    CreateStaffRequest request, CancellationToken ct)
     {
         if (request.Role is not (Roles.Admin or Roles.CampaignManager))
             throw new DomainException("Admin.InvalidRole", "Role must be Admin or CampaignManager.");
@@ -197,8 +198,9 @@ public class AuthService : IAuthService
             request.FullName,
             request.TemporaryPassword,
             "en",
-            request.Role);
+            request.Role,
+            ct);
 
-        return await ToProfileAsync(user);
+        return await ToProfileAsync(user, ct);
     }
 }

@@ -16,32 +16,32 @@ public class AuthController : ControllerBase
 
     [HttpPost("register")]
     [AllowAnonymous]
-    public async Task<IActionResult> Register(RegisterRequest request)
+    public async Task<IActionResult> Register(RegisterRequest request,CancellationToken ct)
     {
-        var profile = await _auth.RegisterAsync(request);
+        var profile = await _auth.RegisterAsync(request, ct);
         return StatusCode(StatusCodes.Status201Created, profile);
     }
 
     [HttpPost("login")]
     [AllowAnonymous]
-    public async Task<IActionResult> Login(LoginRequest request)
-        => Ok(await _auth.LoginAsync(request));
+    public async Task<IActionResult> Login(LoginRequest request, CancellationToken ct)
+        => Ok(await _auth.LoginAsync(request, ct));
 
     [HttpPost("refresh")]
     [AllowAnonymous]
-    public async Task<IActionResult> Refresh(RefreshRequest request)
-        => Ok(await _auth.RefreshAsync(request.RefreshToken));
+    public async Task<IActionResult> Refresh(RefreshRequest request, CancellationToken ct)
+        => Ok(await _auth.RefreshAsync(request.RefreshToken, ct));
 
     [HttpPost("logout")]
     [Authorize]
-    public async Task<IActionResult> Logout(RefreshRequest request)
+    public async Task<IActionResult> Logout(RefreshRequest request, CancellationToken ct)
     {
-        await _auth.LogoutAsync(CurrentUserId, request.RefreshToken);
+        await _auth.LogoutAsync(CurrentUserId, request.RefreshToken, ct);
         return NoContent();
     }
 
     [HttpGet("me")]
     [Authorize]
-    public async Task<IActionResult> Me()
-        => Ok(await _auth.GetProfileAsync(CurrentUserId));
+    public async Task<IActionResult> Me(CancellationToken ct)
+        => Ok(await _auth.GetProfileAsync(CurrentUserId, ct));
 }

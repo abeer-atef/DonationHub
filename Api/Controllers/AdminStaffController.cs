@@ -15,6 +15,6 @@ public class AdminStaffController : ControllerBase
     public AdminStaffController(IAuthService auth) => _auth = auth;
 
     [HttpPost]
-    public async Task<IActionResult> Create(CreateStaffRequest request)
-        => StatusCode(StatusCodes.Status201Created, await _auth.CreateStaffAsync(request));
+    public async Task<IActionResult> Create(CreateStaffRequest request, CancellationToken ct)
+        => StatusCode(StatusCodes.Status201Created, await _auth.CreateStaffAsync(request, ct));
 }

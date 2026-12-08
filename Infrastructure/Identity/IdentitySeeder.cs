@@ -89,11 +89,11 @@ public class IdentitySeeder
 
         var now = _time.GetUtcNow().UtcDateTime;
         _db.Categories.AddRange(
-            Category.Create("الصحة", "Health", "حملات الرعاية الصحية", "Healthcare campaigns"),
-            Category.Create("التعليم", "Education", "حملات التعليم", "Education campaigns"),
-            Category.Create("الإغاثة", "Relief", "حملات الإغاثة", "Relief campaigns"),
-            Category.Create("الأيتام", "Orphans", "رعاية الأيتام", "Orphan care"),
-            Category.Create("البيئة", "Environment", "حملات البيئة", "Environment campaigns"));
+            Category.Create("الصحة", "Health", now, "حملات الرعاية الصحية", "Healthcare campaigns"),
+            Category.Create("التعليم", "Education", now, "حملات التعليم", "Education campaigns"),
+            Category.Create("الإغاثة", "Relief", now, "حملات الإغاثة", "Relief campaigns"),
+            Category.Create("الأيتام", "Orphans", now, "رعاية الأيتام", "Orphan care"),
+            Category.Create("البيئة", "Environment", now, "حملات البيئة", "Environment campaigns"));
 
         await _db.SaveChangesAsync();
     }

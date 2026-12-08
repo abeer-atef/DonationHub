@@ -22,13 +22,13 @@ public class CategoryService : ICategoryService
 
     private DateTime Now() => _time.GetUtcNow().UtcDateTime;
 
-    public async Task<IReadOnlyList<CategoryDto>> GetAllAsync()
+    public async Task<IReadOnlyList<CategoryDto>> GetAllAsync(CancellationToken ct)
         => await _db.Categories.AsNoTracking()
             .OrderBy(c => c.NameEn)
             .Select(c => new CategoryDto(c.Id, c.NameAr, c.NameEn, c.DescriptionAr, c.DescriptionEn))
             .ToListAsync();
 
-    public async Task<CategoryDto> GetByIdAsync(Guid id)
+    public async Task<CategoryDto> GetByIdAsync(Guid id, CancellationToken ct)
     {
         var dto = await _db.Categories.AsNoTracking()
             .Where(c => c.Id == id)
@@ -38,18 +38,18 @@ public class CategoryService : ICategoryService
         return dto ?? throw NotFound();
     }
 
-    public async Task<CategoryDto> CreateAsync(CreateCategoryRequest r)
+    public async Task<CategoryDto> CreateAsync(CreateCategoryRequest r, CancellationToken ct)
     {
         await EnsureNamesUniqueAsync(r.NameAr, r.NameEn, null);
 
-        var category = Category.Create(r.NameAr, r.NameEn, r.DescriptionAr, r.DescriptionEn);
+        var category = Category.Create(r.NameAr, r.NameEn, Now(), r.DescriptionAr, r.DescriptionEn);
         await _repo.AddAsync(category);
         await _uow.SaveChangesAsync();
 
         return ToDto(category);
     }
 
-    public async Task<CategoryDto> UpdateAsync(Guid id, UpdateCategoryRequest r)
+    public async Task<CategoryDto> UpdateAsync(Guid id, UpdateCategoryRequest r, CancellationToken ct)
     {
         var category = await _repo.GetByIdAsync(id) ?? throw NotFound();
         await EnsureNamesUniqueAsync(r.NameAr, r.NameEn, id);
@@ -60,7 +60,7 @@ public class CategoryService : ICategoryService
         return ToDto(category);
     }
 
-    public async Task DeleteAsync(Guid id)
+    public async Task DeleteAsync(Guid id, CancellationToken ct)
     {
         var category = await _repo.GetByIdAsync(id) ?? throw NotFound();
 
@@ -69,8 +69,10 @@ public class CategoryService : ICategoryService
             throw new DomainException("Category.HasCampaigns",
                 "Category has campaigns and cannot be deleted.");
 
-    Category._EnsureCanBeDeleted(hasCampaigns);
-    
+        var canBeDeleted = category.CanBeDeleted(hasCampaigns);
+        if (!canBeDeleted.IsSuccess)
+            throw new DomainException(canBeDeleted.Error.Code, canBeDeleted.Error.Message);
+
         _repo.Delete(category);
         await _uow.SaveChangesAsync();
     }

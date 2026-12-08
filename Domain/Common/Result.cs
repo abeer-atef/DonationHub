@@ -1,4 +1,3 @@
-using Domain.common;
 
 namespace Domain.Common;
 

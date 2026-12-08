@@ -60,8 +60,6 @@ public class AuthService : IAuthService
         if (!result.Succeeded)
         {
             if (result.Errors.Any(e => e.Code is "DuplicateEmail" or "DuplicateUserName"))
-                throw new DomainException("Auth.EmailAlreadyExists", "Email is already registered.");
-
             throw new DomainException(
                 "Auth.ValidationFailed",
                 string.Join(" ", result.Errors.Select(e => e.Description)));

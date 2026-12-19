@@ -18,6 +18,9 @@ public class Result
 
     public static Result<T> Success<T>(T value) => new Result<T>(value);
     public static Result<T> Failure<T>(Error error) => new Result<T>(error);
+
+    public IReadOnlyDictionary<string, string[]>? ValidationErrors { get; protected init; }
+
 }
 
 public class Result<T> : Result
@@ -30,5 +33,7 @@ public class Result<T> : Result
 
     public static Result<T> Success(T Value) => new(Value);
     public new static Result<T> Failure(Error error) => new(error);
+    public static Result<T> ValidationFailure(Error error, IReadOnlyDictionary<string, string[]> errors)
+     => new(error) { ValidationErrors = errors };
 
 }

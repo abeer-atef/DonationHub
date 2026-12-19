@@ -4,11 +4,12 @@ using Microsoft.EntityFrameworkCore;
 
 using Infrastructure.Identity;
 using Domain.Entities;
+using Application.Interfaces;
 
 namespace Infrastructure.Data
 {
 
-    public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
+    public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>, IAppDbContext
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
@@ -21,6 +22,8 @@ namespace Infrastructure.Data
         public DbSet<ProcessedStripeEvent> ProcessedStripeEvents => Set<ProcessedStripeEvent>();
         public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
+        IQueryable<Category> IAppDbContext.Categories => Categories;
+        IQueryable<Campaign> IAppDbContext.Campaigns => Campaigns;
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

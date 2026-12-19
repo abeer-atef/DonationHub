@@ -6,7 +6,6 @@ using Infrastructure.Data.Interceptors;
 using Infrastructure.Identity;
 using Infrastructure.Repositories;
 using Infrastructure.Security;
-using Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -51,7 +50,8 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IdentitySeeder>();
 
-        services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<AppDbContext>());
+
 
         return services;
     }

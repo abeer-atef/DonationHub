@@ -5,7 +5,7 @@ using Domain.Common.Errors;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace Application.Features.Categories.GetCategory;
+namespace Application.Features.Categories.Queries.GetCategoryById;
 
 public sealed class GetCategoryByIdQueryHandler
     : IRequestHandler<GetCategoryByIdQuery, Result<CategoryDto>>

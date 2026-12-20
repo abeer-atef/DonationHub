@@ -1,6 +1,6 @@
 // UpdateCategoryRequest.cs  (Input)
 using System.ComponentModel.DataAnnotations;
-namespace Application.Features.Categories;
+namespace Application.Features.Categories.Commands.UpdateCategory;
 
 public class UpdateCategoryRequest
 {

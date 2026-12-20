@@ -1,11 +1,11 @@
 using FluentValidation;
 
-namespace Application.Features.Categories.UpdateCategory;
+namespace Application.Features.Categories.Commands.CreateCategory;
 
 
-public sealed class UpdateCategoryCommandValidator : AbstractValidator<UpdateCategoryCommand>
+public sealed class CreateCategoryCommandValidator : AbstractValidator<CreateCategoryCommand>
 {
-    public UpdateCategoryCommandValidator()
+    public CreateCategoryCommandValidator()
     {
         RuleFor(x => x.NameAr)
             .NotEmpty()

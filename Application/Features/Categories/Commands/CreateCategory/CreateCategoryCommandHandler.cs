@@ -5,7 +5,7 @@ using MediatR;
 using Domain.Common;
 using Domain.Common.Errors;
 
-namespace Application.Features.Categories.CreateCategory;
+namespace Application.Features.Categories.Commands.CreateCategory;
 
 public class CreateCategoryCommandHandler : IRequestHandler<CreateCategoryCommand, Result<CategoryDto>>
 {

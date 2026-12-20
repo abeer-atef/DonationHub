@@ -5,7 +5,7 @@ using Domain.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace Application.Features.Categories.DeleteCategory;
+namespace Application.Features.Categories.Commands.DeleteCategory;
 
 public sealed class DeleteCategoryCommandHandler : IRequestHandler<DeleteCategoryCommand, Result>
 {

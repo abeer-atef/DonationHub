@@ -4,7 +4,7 @@ using Domain.Common;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace Application.Features.Categories.GetCategories;
+namespace Application.Features.Categories.Queries.GetCategories;
 
 public sealed class GetCategoriesQueryHandler
     : IRequestHandler<GetCategoriesQuery, Result<IReadOnlyList<CategoryDto>>>

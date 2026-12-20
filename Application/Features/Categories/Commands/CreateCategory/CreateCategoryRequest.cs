@@ -1,6 +1,6 @@
 // CreateCategoryRequest.cs  (Input)
 using System.ComponentModel.DataAnnotations;
-namespace Application.Features.Categories;
+namespace Application.Features.Categories.Commands.CreateCategory;
 
 public class CreateCategoryRequest
 {

@@ -1,14 +1,13 @@
-using Application.Features.Categories;
 using Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Api.Extensions;
 using MediatR;
-using Application.Features.Categories.GetCategories;
-using Application.Features.Categories.GetCategory;
-using Application.Features.Categories.CreateCategory;
-using Application.Features.Categories.DeleteCategory;
-using Application.Features.Categories.UpdateCategory;
+using Application.Features.Categories.Queries.GetCategories;
+using Application.Features.Categories.Queries.GetCategoryById;
+using Application.Features.Categories.Commands.CreateCategory;
+using Application.Features.Categories.Commands.DeleteCategory;
+using Application.Features.Categories.Commands.UpdateCategory;
 
 
 namespace Api.Controllers;

@@ -26,17 +26,13 @@ public static class ResultExtensions
 
     public static IActionResult ToProblem(this Result result)
     {
-        var statusCode = result.Error.Type.ToStatusCode();
-        var problemDetails = new ProblemDetails
-        {
-            Status = statusCode,
-            Type = $"https://httpstatuses.com/{statusCode}",
-            Title = result.Error.Message,
-        };
+        var status = result.Error.Type.ToStatusCode();
+        var problemDetails = ApiProblemExtention.Create(status, result.Error.Message, result.Error.Code, result.ValidationErrors);
+
 
         return new ObjectResult(problemDetails)
         {
-            StatusCode = statusCode,
+            StatusCode = status,
             ContentTypes = { "application/problem+json" }
         };
     }

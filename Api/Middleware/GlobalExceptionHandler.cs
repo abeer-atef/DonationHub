@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using Api.Extensions;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 
@@ -5,27 +7,56 @@ namespace Api.Middleware;
 
 public class GlobalExceptionHandler : IExceptionHandler
 {
-    public async ValueTask<bool> TryHandleAsync(
-        HttpContext context, Exception exception, CancellationToken ct)
+
+    private readonly ILogger<GlobalExceptionHandler> _logger;
+
+    public GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger)
     {
-        if (exception is not DomainException ex)
-            return false;
+        _logger = logger;
+    }
 
-        var status = ex.Code switch
+    public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken ct)
+    {
+        var traceId = Activity.Current?.Id ?? context.TraceIdentifier;
+
+        if (exception is OperationCanceledException && context.RequestAborted.IsCancellationRequested)
         {
-            "Auth.InvalidCredentials" => StatusCodes.Status401Unauthorized,
-            "Auth.RefreshTokenInvalid" => StatusCodes.Status401Unauthorized,
-            "Auth.EmailAlreadyExists" => StatusCodes.Status409Conflict,
-            "Auth.AccountDeactivated" => StatusCodes.Status403Forbidden,
-            "Category.HasCampaigns" => StatusCodes.Status409Conflict,
-            "Category.NotFound" => StatusCodes.Status404NotFound,
-            "Category.DuplicateName" => StatusCodes.Status409Conflict,
-            "Campaign.InvalidState" => StatusCodes.Status400BadRequest,
-            _ => StatusCodes.Status400BadRequest
-        };
+            _logger.LogInformation("Request cancelled by client. TraceId: {TraceId}", traceId);
+            context.Response.StatusCode = StatusCodes.Status499ClientClosedRequest;
+            return true;
+        }
 
-        context.Response.StatusCode = status;
-        await context.Response.WriteAsJsonAsync(new { code = ex.Code, message = ex.Message }, ct);
+        if (exception is DomainException domain)
+        {
+            var status = domain.Code switch
+            {
+                "Auth.InvalidCredentials" => StatusCodes.Status401Unauthorized,
+                "Auth.RefreshTokenInvalid" => StatusCodes.Status401Unauthorized,
+                "Auth.EmailAlreadyExists" => StatusCodes.Status409Conflict,
+                "Auth.AccountDeactivated" => StatusCodes.Status403Forbidden,
+                _ => StatusCodes.Status400BadRequest
+            };
+
+            context.Response.StatusCode = status;
+            context.Response.ContentType = "application/problem+json";
+            await context.Response.WriteAsJsonAsync(
+                ApiProblemExtention.Create(status, domain.Message, domain.Code, null, traceId), ct);
+            return true;
+        }
+
+        _logger.LogError(exception, "Unhandled exception. TraceId: {TraceId}", traceId);
+
+        var problem = ApiProblemExtention.Create(
+            StatusCodes.Status500InternalServerError,
+            "An unexpected error occurred.",
+            "Common.Unexpected",
+            null,
+            traceId);
+
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        context.Response.ContentType = "application/problem+json";
+        await context.Response.WriteAsJsonAsync(problem, ct);
         return true;
     }
+
 }

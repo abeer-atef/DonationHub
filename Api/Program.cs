@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text;
 using Api.Middleware;
 using Api.OpenApi;
@@ -17,7 +18,27 @@ builder.Services.AddInfrastructureServices(builder.Configuration);
 
 builder.Services.AddControllers();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-builder.Services.AddProblemDetails();
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = context =>
+    {
+
+
+        context.ProblemDetails.Type = $"https://httpstatuses.io/{context.ProblemDetails.Status}";
+        // Temporary: Auth still throws exceptions instead of using handlers/Result,
+        // so this aligns 401/403 responses with ProblemDetails (matching Categories endpoints) 
+        // until the Auth feature is refactored.
+        if (context.ProblemDetails.Status is 401 or 403 &&
+                !context.ProblemDetails.Extensions.ContainsKey("code"))
+        {
+            context.ProblemDetails.Extensions["code"] = context.ProblemDetails.Status == 401
+                ? "Auth.Unauthorized"
+                : "Auth.Forbidden";
+        }
+        context.ProblemDetails.Extensions["traceId"] = Activity.Current?.Id ??
+         context.HttpContext.TraceIdentifier;
+    };
+});
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer();
@@ -49,7 +70,10 @@ builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
 });
+
+
 var app = builder.Build();
+
 
 using (var scope = app.Services.CreateScope())
 {
@@ -64,6 +88,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseExceptionHandler();
+app.UseStatusCodePages();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

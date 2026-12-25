@@ -12,7 +12,7 @@ public class AuthController : ControllerBase
 
     public AuthController(IAuthService auth) => _auth = auth;
 
-    private Guid CurrentUserId => Guid.Parse(User.FindFirst("sub")!.Value);
+    private Guid CurrentUserId => User.GetUserId();
 
     [HttpPost("register")]
     [AllowAnonymous]

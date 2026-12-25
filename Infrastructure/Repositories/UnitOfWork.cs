@@ -11,6 +11,7 @@ namespace Infrastructure.Repositories
         public Task<int> SaveChangesAsync(CancellationToken ct = default)
             => _context.SaveChangesAsync(ct);
 
-
+        public void SetOriginalRowVersion<T>(T entity, byte[] rowVersion) where T : class
+        => _context.Entry(entity).Property("RowVersion").OriginalValue = rowVersion;
     }
 }

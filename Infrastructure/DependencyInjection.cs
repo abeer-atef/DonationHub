@@ -47,7 +47,7 @@ public static class DependencyInjection
 
         // Auth services
         services.AddScoped<ITokenService, JwtTokenService>();
-        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IdentitySeeder>();
 
         services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<AppDbContext>());

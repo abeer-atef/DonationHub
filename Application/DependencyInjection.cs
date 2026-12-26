@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Application.Options;
 using Application.Behaviors;
 using FluentValidation;
+using Application.Features.Auth;
 
 namespace Application;
 
@@ -36,7 +37,10 @@ public static class DependencyInjection
         });
 
         services.AddValidatorsFromAssembly(assembly);
-        
+
+        services.AddScoped<ITokenIssuer, TokenIssuer>();
+
+
         return services;
     }
 }

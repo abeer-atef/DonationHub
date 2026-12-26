@@ -24,6 +24,7 @@ namespace Infrastructure.Data
 
         IQueryable<Category> IAppDbContext.Categories => Categories;
         IQueryable<Campaign> IAppDbContext.Campaigns => Campaigns;
+        IQueryable<RefreshToken> IAppDbContext.RefreshTokens => RefreshTokens;
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

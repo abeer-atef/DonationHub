@@ -26,24 +26,6 @@ public class GlobalExceptionHandler : IExceptionHandler
             return true;
         }
 
-        if (exception is DomainException domain)
-        {
-            var status = domain.Code switch
-            {
-                "Auth.InvalidCredentials" => StatusCodes.Status401Unauthorized,
-                "Auth.RefreshTokenInvalid" => StatusCodes.Status401Unauthorized,
-                "Auth.EmailAlreadyExists" => StatusCodes.Status409Conflict,
-                "Auth.AccountDeactivated" => StatusCodes.Status403Forbidden,
-                _ => StatusCodes.Status400BadRequest
-            };
-
-            context.Response.StatusCode = status;
-            context.Response.ContentType = "application/problem+json";
-            await context.Response.WriteAsJsonAsync(
-                ApiProblemExtention.Create(status, domain.Message, domain.Code, null, traceId), ct);
-            return true;
-        }
-
         _logger.LogError(exception, "Unhandled exception. TraceId: {TraceId}", traceId);
 
         var problem = ApiProblemExtention.Create(
